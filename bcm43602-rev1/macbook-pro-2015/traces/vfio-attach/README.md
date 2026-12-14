@@ -36,9 +36,11 @@ The driver attaches the card and brings it up on 2.4 GHz channel 1, 20 MHz. It r
 ## Redaction
 
 - Lines outside the spans above are dropped. This removes the ARM offload firmware download through BAR2 (about 21 million accesses), PCI config space and the raw time stamps.
-- SROM values and values that hold a 16-bit part of the card MAC address are set to 0. None fall inside the spans.
-- No key data port access (0x7ca) is inside the spans.
-- No AP or client address is in the file.
+- SROM reads inside the spans are kept with their values, except SROM words 0x48-0x4a. These words hold the card MAC address (byte offset 0x90 in a rev 11 SROM, `SSB_SPROM11_IL0MAC`). Their values are set to 0.
+- Any other value that holds a 16-bit part of the card MAC address is set to 0.
+- Accesses to the key data ports (MMIO 0x7ca, SPR 0x1e5) are dropped.
+- No AP or client address and no SSID is in the file.
+- `../../srom.txt` comes from all SROM reads of the whole capture, also those outside the spans. Words 0x48-0x4a are 0. All other words are as read from the card.
 
 ## Limits
 
