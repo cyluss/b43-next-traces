@@ -1,6 +1,6 @@
 # MacBook Pro (Early 2015): VFIO bus traces of the BCM43602 under the stock macOS driver
 
-This folder holds a grid of captures. One of its four cells is not captured yet.
+This folder holds a grid of four captures.
 
 ## Chip
 
@@ -35,7 +35,7 @@ This folder holds a grid of captures. One of its four cells is not captured yet.
 
 | folder | band | channel | width | status |
 |---|---|---|---|---|
-| `traces/vfio-sta-2g6-20` | 2.4 GHz | 6 | 20 MHz | not captured |
+| `traces/vfio-sta-2g6-20` | 2.4 GHz | 6 | 20 MHz | captured 2026-12-16 |
 | `traces/vfio-sta-5g36-40` | 5 GHz low | 40 (pair 36/40) | 40 MHz | captured 2026-12-15 |
 | `traces/vfio-sta-5g36-80` | 5 GHz low | 36 | 80 MHz | captured 2026-12-15 |
 | `traces/vfio-sta-5g149-80` | 5 GHz high | 149 | 80 MHz | captured 2026-12-15 |
