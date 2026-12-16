@@ -1,6 +1,6 @@
-# MacBook Pro (Early 2015): planned VFIO bus traces of the BCM43602 under the stock macOS driver
+# MacBook Pro (Early 2015): VFIO bus traces of the BCM43602 under the stock macOS driver
 
-This folder prepares a grid of captures. No trace is in this folder yet.
+This folder holds a grid of captures. One of its four cells is not captured yet.
 
 ## Chip
 
@@ -25,63 +25,45 @@ This folder prepares a grid of captures. No trace is in this folder yet.
 - QEMU passes the card to the guest with `x-no-mmap=on`.
 - Thus each BAR access exits to QEMU, and QEMU logs the access.
 - QEMU uses the `log` trace backend with `-msg timestamp=on`.
-- Each line starts with the UTC time at which the host handled the VM exit.
+- Each line has the time at which the host handled the VM exit, in seconds.
 - This time is not the time at which the chip saw the access.
-- The line format is the same as in `bcm43142-rev1/hp-2230/traces/vfio-attach`.
+- The files hold decoded accesses, not the raw QEMU log.
+- The format is the output of `b43trace mmio2ops --format qemu-vfio` (b43-next-trace-tools `cc61d2f`).
+- One decoder read all phases of a cell in order, because the core list is in the boot phase only.
 
 ## Grid
 
-| folder | band | channel | width | upload scenarios | status |
-|---|---|---|---|---|---|
-| `traces/vfio-sta-2g6-20` | 2.4 GHz | 6 | 20 MHz | not decided | not captured |
-| `traces/vfio-sta-5g36-40` | 5 GHz low | 40 (pair 36/40) | 40 MHz | not decided | captured, not in this folder |
-| `traces/vfio-sta-5g36-80` | 5 GHz low | 36 | 80 MHz | not decided | captured, not in this folder |
-| `traces/vfio-sta-5g149-80` | 5 GHz high | 149 | 80 MHz | not decided | captured, not in this folder |
+| folder | band | channel | width | status |
+|---|---|---|---|---|
+| `traces/vfio-sta-2g6-20` | 2.4 GHz | 6 | 20 MHz | not captured |
+| `traces/vfio-sta-5g36-40` | 5 GHz low | 40 (pair 36/40) | 40 MHz | captured 2026-12-15 |
+| `traces/vfio-sta-5g36-80` | 5 GHz low | 36 | 80 MHz | captured 2026-12-15 |
+| `traces/vfio-sta-5g149-80` | 5 GHz high | 149 | 80 MHz | captured 2026-12-15 |
 
-- The column "upload scenarios" tells how each cell splits into attach, cold, sta and traffic.
-- This split is not decided.
-- "Captured, not in this folder": the capture exists. Its redaction is not done.
+Each folder holds one capture, split into six files `vfio-<phase>-redacted-ops.txt.gz`:
+
+| phase | content |
+|---|---|
+| `boot` | driver load, chip bring-up and first scan |
+| `sta` | scans, channel setup and join |
+| `assoc` | associated station |
+| `upload` | iperf3 upload, with background scans |
+| `download` | iperf3 download |
+| `idle` | associated station without test traffic |
+
 - The grid has no 2.4 GHz 40 MHz cell and no DFS cell. The test AP cannot serve them.
-- Sources: bcm43602-driver #1642 and #1627.
 
-## Redaction rules
+## Redaction
 
-These rules come from the earlier captures of this card. Each trace folder README will list the rules that it uses.
-
-### Kept events
-
-- Kept: `vfio_region_read`, `vfio_region_write`, `vfio_pci_read_config` and `vfio_pci_write_config`.
-- Kept: region0 (BAR0) only.
-- Removed: region2 (BAR2, the chip memory window) and all other events.
-- Each kept line keeps its line order and its timestamp.
-- The redaction changes only values.
-
-### MAC addresses
-
-- MAC addresses in the SROM rows are replaced.
-- MAC addresses in the AMT and RCMTA rows are replaced.
-- MAC addresses in the D11 registers 0x4a0-0x4b6 are replaced. Writes and read-backs are both replaced.
-- The MAC address at SHM 0x078c is replaced.
-- Each replacement is a fake address `02:00:00:00:00:nn`.
-- The value `nn` counts the addresses in order of first appearance.
-- An incomplete MAC field is set to 0.
-- In `srom.txt`, words 0x48-0x4a are 0. These words hold the card MAC address.
-
-### SSID and keys
-
-- The probe response SSID at SHM 0x0160-0x017f is set to 0.
-- The SSID length at SHM 0x0048 is set to 0.
+- Kept: BAR0 accesses and PCI config writes.
+- Removed: BAR2 (the chip memory window) and all other events.
+- The station MAC and the AP MAC are set to 0 in each value that holds a part of them.
+- The SSID is set to 0. Each run of 4 or more printable characters in template and SHM writes is also set to 0.
+- Accesses to the key data ports (0x7ca, 0x1e5) are removed.
 - The key table at SHM 0x110c-0x141b is set to 0.
-- The key address and key data ports (0x7c8, 0x7ca) are set to 0.
-- The template data port (0x134) is set to 0.
-- The key index block at SHM 0x05e0 is kept. It holds index and algorithm, not key material.
-
-### Key table range evidence
-
-- The driver reads SHM 0x0056 as 0x0886 at bring-up.
-- This value is a word address. The byte address is 0x110c.
-- The driver then writes zero to SHM 0x110c-0x141b, 392 words.
-- This write is the key table clear.
+- In `srom.txt`, words 0x48-0x4a are 0. These words hold the card MAC address.
+- A `BULK` line gives only the address and the length of a block write. It holds no values.
+- A value that holds a MAC part by chance is also 0.
 
 ## Limits
 
