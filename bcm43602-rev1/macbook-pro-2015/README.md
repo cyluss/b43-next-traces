@@ -34,14 +34,14 @@ This folder prepares a grid of captures. No trace is in this folder yet.
 | folder | band | channel | width | upload scenarios | status |
 |---|---|---|---|---|---|
 | `traces/vfio-sta-2g6-20` | 2.4 GHz | 6 | 20 MHz | not decided | not captured |
-| `traces/vfio-sta-2g6u-40` | 2.4 GHz | 6 | 40 MHz | not decided | not captured |
-| `traces/vfio-sta-5g36-40` | 5 GHz low | 36 | 40 MHz | not decided | not captured |
-| `traces/vfio-sta-5g36-80` | 5 GHz low | 36 | 80 MHz | not decided | not captured |
-| `traces/vfio-sta-5g149-80` | 5 GHz high | 149 | 80 MHz | not decided | not captured |
-| `traces/vfio-sta-5g52-80` | 5 GHz DFS | 52 | 80 MHz | not decided | not captured |
+| `traces/vfio-sta-5g36-40` | 5 GHz low | 40 (pair 36/40) | 40 MHz | not decided | captured, not in this folder |
+| `traces/vfio-sta-5g36-80` | 5 GHz low | 36 | 80 MHz | not decided | captured, not in this folder |
+| `traces/vfio-sta-5g149-80` | 5 GHz high | 149 | 80 MHz | not decided | captured, not in this folder |
 
 - The column "upload scenarios" tells how each cell splits into attach, cold, sta and traffic.
 - This split is not decided.
+- "Captured, not in this folder": the capture exists. Its redaction is not done.
+- The grid has no 2.4 GHz 40 MHz cell and no DFS cell. The test AP cannot serve them.
 - Sources: bcm43602-driver #1642 and #1627.
 
 ## Redaction rules
