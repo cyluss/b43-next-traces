@@ -53,6 +53,17 @@ Each folder holds one capture, split into six files `vfio-<phase>-redacted-ops.t
 
 - The grid has no 2.4 GHz 40 MHz cell and no DFS cell. The test AP cannot serve them.
 
+## Repeated chip starts
+
+- `boot` and `sta` hold repeated chip starts: 9 to 13 groups of core resets in `boot`, and 8 to 11 in `sta`.
+- The driver started the chip again and again until it joined. Why it did so is not known.
+- Do not read `boot` or `sta` as one start sequence. Use the last full start in `sta`: the last group of 9 resets.
+- `assoc`, `upload`, `download` and `idle` hold no chip start.
+- The two 80 MHz captures were compared with later captures without repeats.
+- After the join, 95.5 to 97.0 % of the registers have the same last value. The later captures agree with each other in 94.7 to 97.6 %.
+- In the chip start, 97.3 % of the values are the same. The later captures agree with each other in 98.0 to 99.7 %.
+- The 2.4 GHz capture was not compared.
+
 ## Redaction
 
 - Kept: BAR0 accesses and PCI config writes.
