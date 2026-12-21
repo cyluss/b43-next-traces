@@ -64,6 +64,51 @@ Each folder holds one capture, split into six files `vfio-<phase>-redacted-ops.t
 - In the chip start, 97.3 % of the values are the same. The later captures agree with each other in 98.0 to 99.7 %.
 - The 2.4 GHz capture was not compared.
 
+## Trace type
+
+These captures are **bus traces** (`qemu-vfio` format of `b43trace mmio2ops`).
+They are not `wl-diag` traces.
+Both types use the same line format, `<ts> #<n> cpuN CLASS key=val`.
+They record different levels.
+
+| | `wl-diag` trace | this capture |
+|---|---|---|
+| source | hooks in the register functions of the `wl` driver | BAR0 accesses that QEMU logs |
+| one line is | one call of a register function | one access on the bus |
+| masked write | one `PHY.MOD`, `PHY.AND`, `PHY.OR` or `RAD.MOD` with its mask | a read and a write, no mask |
+| table access | a `TBL.WR` or `TBL.RD` header with id, offset and length | writes to PHY 0x000d and 0x000e, then the data ports |
+| read value | in a separate `RETVAL` line | in the read line |
+| driver events | can hold `IOCTL` and `MARK` lines | none |
+
+Example of a `wl-diag` trace: `bcm4360-rev3/r7000/traces/cold-2g20`.
+
+### What the trace tools assume
+
+The main tool chain (`test/unit/gates.sh` in b43-next) expects `wl-diag` traces of routers in AP mode.
+The table shows where this capture differs and what to do.
+
+| assumption | this capture | what to do |
+|---|---|---|
+| `fn-map` expects `MOD` ops | it has none | run `b43trace ops-fold fold` first |
+| `band-delta` expects `TBL` headers | it has none | run `b43trace ops-fold fold` first |
+| `cmp_skip.py` compares function-level ops | it has bus ops | use `--bus --rmw --anchor-values`, as `test/integration/hp2230.sh` does |
+| the mask of a `MOD` is the mask of the driver | `ops-fold` computes it as `read ^ written`, so it can lack bits | do not take a mask from this capture as the full mask |
+| `trace-filter --retvals` must run first | read values are already in place | skip this step |
+| one segment is one load of the driver, cut at `MARK` lines | no `MARK` lines, and the chip starts again and again | use `split-trace --on chanspec`, or cut at a chip start |
+| a cold segment is a first bring-up | the first start in `sta` does not write the first bring-up tables | see below |
+| the driver runs as an AP | the driver is a station and scans before it joins | leave the scan out of the compared window |
+
+- `ops-fold` does not count table data that goes out as `PHY.WRW` (wide write). The `len` of a `TBL` header can thus be too small.
+- Example of the fold, on ops 2 to 17939 of `vfio-sta-2g6-20/vfio-sta`: `PHY.MOD` goes from 0 to 899, and `TBL.WR` from 0 to 270.
+
+### First start and later starts
+
+- Each `boot` file selects the tables 0x0002, 0x0003 and 0x0005 one time. No `sta` file selects them.
+- The b43 port writes these tables only at a first bring-up.
+- Thus the starts in `sta` are probably warm starts. This is inferred from the table writes.
+- Compare a start in `sta` with a harness run that has `AC_FIRST_INIT=0`.
+- Compare a first bring-up (`AC_FIRST_INIT=1`) with the start in `boot` that selects these tables.
+
 ## Redaction
 
 - Kept: BAR0 accesses and PCI config writes.
