@@ -1,6 +1,6 @@
 # MacBook Pro (Early 2015): VFIO bus traces of the BCM43602 under the stock macOS driver
 
-This folder holds a grid of four captures.
+This folder holds seven sets of traces: six of a station and one of an access point.
 
 ## Chip
 
@@ -39,8 +39,12 @@ This folder holds a grid of four captures.
 | `traces/vfio-sta-5g36-40` | 5 GHz low | 40 (pair 36/40) | 40 MHz | captured 2026-12-15 |
 | `traces/vfio-sta-5g36-80` | 5 GHz low | 36 | 80 MHz | captured 2026-12-15 |
 | `traces/vfio-sta-5g149-80` | 5 GHz high | 149 | 80 MHz | captured 2026-12-15 |
+| `traces/vfio-sta-5g36-20` | 5 GHz low | 36 | 20 MHz | `boot` and `sta` captured 2026-12-19, the other phases 2027-01-01 |
+| `traces/vfio-sta-5g149-20` | 5 GHz high | 149 | 20 MHz | captured 2027-01-01, no `boot` |
+| `traces/vfio-ap-2g11-20` | 2.4 GHz | 11 | 20 MHz | access point, captured 2026-12-30 |
 
-Each folder holds one capture, split into six files `vfio-<phase>-redacted-ops.txt.gz`:
+Each of the first four folders holds one capture, split into six files `vfio-<phase>-redacted-ops.txt.gz`.
+The README of each other folder names its files.
 
 | phase | content |
 |---|---|
@@ -51,11 +55,13 @@ Each folder holds one capture, split into six files `vfio-<phase>-redacted-ops.t
 | `download` | iperf3 download |
 | `idle` | associated station without test traffic |
 
-- The grid has no 2.4 GHz 40 MHz cell and no DFS cell. The test AP cannot serve them.
+- The grid has no 2.4 GHz 40 MHz cell. macOS stayed at 20 MHz with an AP that offered 40 MHz.
+- The grid has no DFS cell. The test AP cannot serve it.
+- The grid has no access point on 5 GHz.
 
 ## Repeated chip starts
 
-- `boot` and `sta` hold repeated chip starts: 9 to 13 groups of core resets in `boot`, and 8 to 11 in `sta`.
+- In the first four captures, `boot` and `sta` hold repeated chip starts: 9 to 13 groups of core resets in `boot`, and 8 to 11 in `sta`.
 - The driver started the chip again and again until it joined. Why it did so is not known.
 - Do not read `boot` or `sta` as one start sequence. Use the last full start in `sta`: the last group of 9 resets.
 - `assoc`, `upload`, `download` and `idle` hold no chip start.
