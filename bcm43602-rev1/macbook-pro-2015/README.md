@@ -1,6 +1,6 @@
 # MacBook Pro (Early 2015): VFIO bus traces of the BCM43602 under the stock macOS driver
 
-This folder holds seven sets of traces: six of a station and one of an access point.
+This folder holds eight sets of traces: six of a station and two of an access point.
 
 ## Chip
 
@@ -42,6 +42,7 @@ This folder holds seven sets of traces: six of a station and one of an access po
 | `traces/vfio-sta-5g36-20` | 5 GHz low | 36 | 20 MHz | `boot` and `sta` captured 2026-12-19, the other phases 2027-01-01 |
 | `traces/vfio-sta-5g149-20` | 5 GHz high | 149 | 20 MHz | captured 2027-01-01, no `boot` |
 | `traces/vfio-ap-2g11-20` | 2.4 GHz | 11 | 20 MHz | access point, captured 2026-12-30 |
+| `traces/vfio-ap-5g36-80` | 5 GHz low | 36 | 80 MHz | access point, captured 2027-01-01 |
 
 Each of the first four folders holds one capture, split into six files `vfio-<phase>-redacted-ops.txt.gz`.
 The README of each other folder names its files.
@@ -57,7 +58,7 @@ The README of each other folder names its files.
 
 - The grid has no 2.4 GHz 40 MHz cell. macOS stayed at 20 MHz with an AP that offered 40 MHz.
 - The grid has no DFS cell. The test AP cannot serve it.
-- The grid has no access point on 5 GHz.
+- The grid has no access point on 5 GHz at 20 MHz. macOS used 80 MHz when a program asked for 20 MHz.
 
 ## Repeated chip starts
 
